@@ -1,0 +1,1 @@
+{'category': 'Каршеринг', 'start_date': '2021-09-30', 'end_date': '2021-12-31', 'total_spent': 25513.33}
