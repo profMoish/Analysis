@@ -12,9 +12,8 @@ def contains_query(value: str, query: str) -> bool:
 def transaction_matches(row, query: str) -> bool:
     """Проверяет, подходит ли транзакция под запрос."""
 
-    return (
-        contains_query(row["Категория"], query)
-        or contains_query(row["Описание"], query)
+    return contains_query(row["Категория"], query) or contains_query(
+        row["Описание"], query
     )
 
 
@@ -39,10 +38,7 @@ def search_transactions(
             transaction_to_dict,
             filter(
                 lambda row: transaction_matches(row, query),
-                (
-                    row
-                    for _, row in df.iterrows()
-                ),
+                (row for _, row in df.iterrows()),
             ),
         )
     )

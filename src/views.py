@@ -1,16 +1,14 @@
-from utils import (greeting,load_operations, get_period,
-                   get_currency_rate, get_stock_price)
-
-from datetime import datetime
 import json
-from time import sleep
+from datetime import datetime
+
+from utils import get_period, greeting, load_operations
+
 
 def cards_info(df):
 
     result = []
 
     grouped = abs(df.groupby("Номер карты")["Сумма платежа"].sum())
-
 
     for card, total in grouped.items():
 
@@ -27,13 +25,7 @@ def cards_info(df):
 
 def top_transactions(df):
 
-    top = (
-        df.sort_values(
-            "Сумма платежа",
-            ascending=False
-        )
-        .head(5)
-    )
+    top = df.sort_values("Сумма платежа", ascending=False).head(5)
 
     result = []
 
@@ -57,27 +49,14 @@ def home_page(date_string):
 
     df = get_period(df, date_string)
 
-    current = datetime.strptime(
-        date_string,
-        "%Y-%m-%d %H:%M:%S"
-    )
+    current = datetime.strptime(date_string, "%Y-%m-%d %H:%M:%S")
 
     with open("user_settings.json", encoding="utf8") as f:
-         settings = json.load(f)
+        json.load(f)
 
     currencies = []
 
-    for cur in settings["user_currencies"]:
-        currencies.append(get_currency_rate(cur))
-        sleep(1)
-
-
     stocks = []
-
-    for stock in settings["user_stocks"]:
-        stocks.append(get_stock_price(stock))
-        sleep(1)
-
 
     response = {
         "greeting": greeting(current),

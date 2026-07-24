@@ -1,8 +1,14 @@
-import pandas as pd
+import os
 from datetime import datetime
-import requests
 
-API_KEY = "B4TYOH333RP8FQSM"
+import pandas as pd
+import requests
+from dotenv import load_dotenv
+
+load_dotenv()
+
+API_KEY = os.getenv("API_KEY")
+
 
 def get_currency_rate(currency: str):
 
@@ -17,23 +23,25 @@ def get_currency_rate(currency: str):
         timeout=10,
     )
 
+    if not response.ok:
+        raise RuntimeError(f"Alpha Vantage returned HTTP {response.status_code}")
+
     data = response.json()
-    print(data)
-    # return {
-    #     "currency": currency,
-    #     "rate": data['Realtime Currency Exchange Rate']["5. Exchange Rate"],
-    # }
+    return {
+        "currency": currency,
+        "rate": data["Realtime Currency Exchange Rate"]["5. Exchange Rate"],
+    }
+
 
 def get_stock_price(symbol):
     response = requests.get(
         "https://www.alphavantage.co/query",
-        params={
-            "function": "GLOBAL_QUOTE",
-            "symbol": symbol,
-            "apikey": API_KEY
-        },
+        params={"function": "GLOBAL_QUOTE", "symbol": symbol, "apikey": API_KEY},
         timeout=10,
     )
+
+    if not response.ok:
+        raise RuntimeError(f"Alpha Vantage returned HTTP {response.status_code}")
 
     data = response.json()
 
@@ -41,6 +49,7 @@ def get_stock_price(symbol):
         "stock": symbol,
         "price": data["Global Quote"]["05. price"],
     }
+
 
 def load_operations():
     df = pd.read_excel("data/operations.xlsx")
@@ -52,26 +61,14 @@ def load_operations():
 
     return df
 
+
 def get_period(df, date_string: str):
 
-    current = datetime.strptime(
-        date_string,
-        "%Y-%m-%d %H:%M:%S"
-    )
+    current = datetime.strptime(date_string, "%Y-%m-%d %H:%M:%S")
 
-    start = current.replace(
-        day=1,
-        hour=0,
-        minute=0,
-        second=0
-    )
+    start = current.replace(day=1, hour=0, minute=0, second=0)
 
-
-    return df[
-        (df["Дата операции"] >= start)
-        &
-        (df["Дата операции"] <= current)
-    ]
+    return df[(df["Дата операции"] >= start) & (df["Дата операции"] <= current)]
 
 
 def greeting(dt):

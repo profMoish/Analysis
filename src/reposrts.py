@@ -1,11 +1,12 @@
+from functools import wraps
+
 import pandas as pd
 
 
-
-def save_report(func=None, *, filename=None):
+def save_report(filename=None):
 
     def decorator(function):
-
+        @wraps(function)
         def wrapper(*args, **kwargs):
 
             result = function(*args, **kwargs)
@@ -19,11 +20,7 @@ def save_report(func=None, *, filename=None):
 
         return wrapper
 
-    if func is not None:
-        return decorator(func)
-
     return decorator
-
 
 
 @save_report(filename="category_report.txt")
@@ -46,28 +43,17 @@ def spending_by_category(
     filtered_df = df[
         (df["Дата операции"] >= start_date)
         & (df["Дата операции"] <= end_date)
-        & (
-            df["Категория"].str.lower()
-            == category.lower()
-        )
+        & (df["Категория"].str.lower() == category.lower())
     ]
 
-    total_spent = float(abs(
-        filtered_df["Сумма платежа"].sum()
-    ))
+    total_spent = float(abs(filtered_df["Сумма платежа"].sum()))
 
     return {
         "category": category,
-        "start_date": start_date.strftime(
-            "%Y-%m-%d"
-        ),
-        "end_date": end_date.strftime(
-            "%Y-%m-%d"
-        ),
+        "start_date": start_date.strftime("%Y-%m-%d"),
+        "end_date": end_date.strftime("%Y-%m-%d"),
         "total_spent": round(
             total_spent,
             2,
         ),
     }
-
-
