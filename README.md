@@ -59,17 +59,6 @@ API_KEY=your_api_key_here
 poetry run python src/main.py
 ```
 
-> Точную команду запуска и доступные аргументы уточните по содержимому каталога `src/`.
-
-## Тесты и линтинг
-
-```bash
-poetry run pytest
-poetry run flake8
-poetry run black .
-poetry run isort .
-```
-
 ## Зависимости
 
 | Пакет | Назначение |
